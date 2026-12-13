@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sai Lorry Transport - Lorry Receipt</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1b2a4a" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #e2e8f0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #111827;
+    }
+
+    .control-panel {
+      width: 100%;
+      max-width: 1120px;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #334155;
+    }
+    .panel-title { font-size: 15px; font-weight: bold; }
+    .panel-sub { font-size: 12px; color: #94a3b8; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button.green { background: #059669; }
+    button.green:hover { background: #047857; }
+    button.slate { background: #475569; }
+    button.slate:hover { background: #334155; }
+
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .presets-bar select {
+      padding: 5px 8px;
+      border-radius: 5px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .receipt-wrapper {
+      width: 100%;
+      max-width: 1120px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    /* Landscape Receipt Sheet Matching Original Proportions */
+    .receipt {
+      width: 1080px;
+      background: #ffffff;
+      border: 2.5px solid #1b2a4a;
+      padding: 5px;
+      margin: 0 auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Black Editable Receipt Inputs */
+    .blue-input {
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      border: none;
+      border-bottom: 1.5px dotted #1b2a4a;
+      background: rgba(17, 24, 39, 0.03);
+      padding: 2px 4px;
+      outline: none;
+      width: 100%;
+      min-width: 0;
+    }
+    .blue-input:focus {
+      background: rgba(37, 99, 235, 0.10);
+    }
+    .no-line { border-bottom: none; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+
+    .row { display: flex; border-bottom: 1.8px solid #1b2a4a; }
+    .row:last-child { border-bottom: none; }
+    .col { padding: 5px 7px; border-right: 1.8px solid #1b2a4a; }
+    .col:last-child { border-right: none; }
+
+    /* Top Left Header */
+    .header-left { width: 53%; text-align: center; }
+    .jurisdiction { font-size: 11px; font-weight: bold; font-style: italic; margin-bottom: 3px; }
+    .slt-oval {
+      display: inline-block;
+      background: #1b2a4a;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 18px;
+      padding: 2px 22px;
+      border-radius: 50%;
+      letter-spacing: 2px;
+      margin-bottom: 3px;
+    }
+    .company-name {
+      background: #1b2a4a;
+      color: #ffffff;
+      font-size: 25px;
+      font-weight: 900;
+      padding: 4px 6px;
+      letter-spacing: 0.6px;
+    }
+    .company-address {
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    /* Top Right Header */
+    .header-right { width: 47%; display: flex; flex-direction: column; justify-content: space-between; }
+    .top-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; }
+    .serial-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 3px 0;
+    }
+    .serial-row label { font-size: 12px; font-weight: bold; }
+    .serial-input {
+      font-size: 20px;
+      font-weight: 800;
+      width: 160px;
+      letter-spacing: 0.5px;
+    }
+    .box-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .pill-box {
+      border: 1.5px solid #1b2a4a;
+      border-radius: 7px;
+      padding: 2px 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Consignor & Consignee */
+    .party-col { width: 50%; font-size: 12px; font-weight: bold; min-width: 0; }
+    .field-line { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .field-line span { white-space: nowrap; }
+
+    /* Middle Section */
+    .articles-col { width: 10%; padding: 0; display: flex; flex-direction: column; }
+    .goods-col { width: 41%; padding: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .weight-col { width: 19%; padding: 0; display: flex; flex-direction: column; }
+    .charges-col { width: 30%; padding: 0; }
+
+    .box-header {
+      border-bottom: 1.5px solid #1b2a4a;
+      font-size: 11px;
+      font-weight: bold;
+      text-align: center;
+      padding: 3px 4px;
+    }
+
+    table.charges { width: 100%; border-collapse: collapse; font-size: 11.5px; font-weight: bold; }
+    table.charges th, table.charges td {
+      border-bottom: 1.2px solid #1b2a4a;
+      border-right: 1.2px solid #1b2a4a;
+      padding: 3.5px 5px;
+    }
+    table.charges th:last-child, table.charges td:last-child { border-right: none; }
+    table.charges tr:last-child td { border-bottom: none; }
+
+    @page {
+      size: A4 landscape;
+      margin: 6mm;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .control-panel { display: none !important; }
+      .receipt-wrapper { overflow: visible; padding: 0; max-width: none; }
+      .receipt {
+        box-shadow: none;
+        width: 100%;
+        border: 2px solid #1b2a4a;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .blue-input {
+        background: transparent !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="control-panel">
+    <div class="panel-top">
+      <div>
+        <div class="panel-title">SAI LORRY TRANSPORT — Digital LR System</div>
+        <div class="panel-sub">Tap any editable field (including Serial No.) to edit • Auto-saves on this device</div>
+      </div>
+      <div class="btn-group">
+        <button class="green" id="nextLrBtn">+1 Next LR</button>
+        <button class="slate" id="clearFieldsBtn">Blank Form</button>
+        <button class="slate" id="sampleBtn">Load Sample</button>
+        <button id="printPdfBtn">Save / Print PDF</button>
+      </div>
+    </div>
+
+    <div class="presets-bar">
+      <span><strong>Quick Fill:</strong></span>
+      <select id="consignorPreset">
+        <option value="">-- Select Consignor --</option>
+        <option value="bhargav">Bhargav Chemicals (Kadapa)</option>
+      </select>
+
+      <select id="consigneePreset">
+        <option value="">-- Select Consignee --</option>
+        <option value="jay">Jay Process (Ankleshwar)</option>
+      </select>
+
+      <select id="truckPreset">
+        <option value="">-- Select Truck --</option>
+        <option value="AP39WM8159">AP39WM8159</option>
+      </select>
+
+      <button class="slate" id="saveCurrentPresetBtn" style="padding: 5px 10px; font-size: 11px;">+ Save Current Parties</button>
+    </div>
+  </div>
+
+  <div class="receipt-wrapper">
+    <div class="receipt" id="receiptSheet">
+
+      <div class="row">
+        <div class="col header-left">
+          <div class="jurisdiction">All Disputes are Subject to Kadapa Jurisdiction</div>
+          <div class="slt-oval">SLT</div>
+          <div class="company-name">SAI LORRY TRANSPORT</div>
+          <div class="company-address">
+            Room No. 8, Revenue Complex, Opp. VHP Office, Old Bus-stand,<br />
+            KADAPA - 516 001 (A.P.), E-mail: sailorrytransportkadapa@gmail.com
+          </div>
+        </div>
+
+        <div class="col header-right">
+          <div class="top-meta">
+            <span>PAN No: AJSPC2861Q</span>
+            <span style="text-align: right;">Cell : 9849813522<br />6300877870</span>
+          </div>
+
+          <div class="serial-row">
+            <label for="serialNo">No.:</label>
+            <input type="text" id="serialNo" class="blue-input no-line serial-input" value="22923" />
+          </div>
+
+          <div class="box-line">
+            <span style="width: 44px;">Date :</span>
+            <div class="pill-box">
+              <input type="text" id="lrDate" class="blue-input no-line" value="13-12-2026" />
+            </div>
+          </div>
+
+          <div class="box-line">
+            <span style="width: 44px;">From :</span>
+            <div class="pill-box">
+              <input type="text" id="fromCity" class="blue-input no-line" value="KADAPA" />
+            </div>
+            <span>To</span>
+            <div class="pill-box" style="flex: 1.35;">
+              <input type="text" id="toCity" class="blue-input no-line" value="ANKLESHWAR" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col party-col">
+          <div class="field-line">
+            <span>Consignor M/s</span>
+            <input type="text" id="consignor1" class="blue-input" value="BHARGAV CHEMICALS" />
+          </div>
+          <div class="field-line">
+            <input type="text" id="consignor2" class="blue-input" value="PLOT NO-97 B, C & D, PUTLAMPALLI" />
+          </div>
+          <div class="field-line">
+            <input type="text" id="consignor3" class="blue-input" value="I.D.A, Y.S.R KADAPA" />
+          </div>
+          <div class="field-line" style="margin-bottom: 0;">
+            <span>GST No.:</span>
+            <input type="text" id="consignorGst" class="blue-input" value="" />
+          </div>
+        </div>
+
+        <div class="col party-col">
+          <div class="field-line">
+            <span>Consignee M/s</span>
+            <input type="text" id="consignee1" class="blue-input" value="JAY PROCESS" />
+          </div>
+          <div class="field-line">
+            <input type="text" id="consignee2" class="blue-input" value="PLOT NO 5732, Nr WATER TANK" />
+          </div>
+          <div class="field-line">
+            <input type="text" id="consignee3" class="blue-input" value="GIDC ANKLESHWAR, BHARUCH, GUJARAT" />
+          </div>
+          <div class="field-line" style="margin-bottom: 0;">
+            <span>GST No.:</span>
+            <input type="text" id="consigneeGst" class="blue-input" value="" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col articles-col">
+          <div class="box-header">No.of<br />Articles</div>
+          <div style="flex: 1; display: flex; align-items: center; padding: 4px;">
+            <textarea id="articles" class="blue-input no-line center" rows="2" style="resize: none; font-size: 12.5px;">300&#10;BAGS</textarea>
+          </div>
+        </div>
+
+        <div class="col goods-col">
+          <div>
+            <div class="box-header">Goods Description<br /><span style="font-size: 10px;">(CONTENT NOT VERIFIED)</span></div>
+            <div style="padding: 14px 10px;">
+              <textarea id="goodsDesc" class="blue-input no-line" rows="3" style="resize: none; font-size: 14.5px;">SODIUM CARBONATE</textarea>
+            </div>
+          </div>
+          <div style="padding: 5px 8px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: bold;">
+            <span>Invoice No.:</span>
+            <input type="text" id="invNo" class="blue-input" value="BC2627271" style="width: 125px;" />
+            <span>Date</span>
+            <input type="text" id="invDate" class="blue-input" value="13-12-2026" style="width: 105px;" />
+          </div>
+        </div>
+
+        <div class="col weight-col">
+          <div class="box-header">WEIGHT</div>
+          <div style="display: flex; flex: 1;">
+            <div style="width: 50%; border-right: 1.2px solid #1b2a4a; display: flex; flex-direction: column;">
+              <div class="box-header">Actual<br />Kg.</div>
+              <div style="flex: 1; display: flex; align-items: center; padding: 3px;">
+                <input type="text" id="actualWt" class="blue-input no-line center" value="15 MTS" style="font-size: 12.5px;" />
+              </div>
+            </div>
+            <div style="width: 50%; display: flex; flex-direction: column;">
+              <div class="box-header">Charged<br />Kg.</div>
+              <div style="flex: 1; display: flex; align-items: center; padding: 3px;">
+                <input type="text" id="chargedWt" class="blue-input no-line center" value="15 MTS" style="font-size: 12.5px;" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col charges-col">
+          <table class="charges">
+            <tr>
+              <th style="width: 44%;">Rate QTL<br /><input type="text" id="rateQtl" class="blue-input no-line center" value="3300-00" style="font-size: 12.5px;" /></th>
+              <th colspan="2">TO PAY<br />Rs. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Ps.</th>
+            </tr>
+            <tr>
+              <td>Truck Freight</td>
+              <td style="width: 39%;"><input type="number" id="freightRs" class="blue-input no-line right calc" value="49500" /></td>
+              <td style="width: 17%;"><input type="text" id="freightPs" class="blue-input no-line center" value="00" /></td>
+            </tr>
+            <tr>
+              <td>G.S.T.</td>
+              <td><input type="number" id="gstRs" class="blue-input no-line right calc" value="" /></td>
+              <td><input type="text" id="gstPs" class="blue-input no-line center" value="" /></td>
+            </tr>
+            <tr>
+              <td>S.T. Charges</td>
+              <td><input type="number" id="stRs" class="blue-input no-line right calc" value="100" /></td>
+              <td><input type="text" id="stPs" class="blue-input no-line center" value="00" /></td>
+            </tr>
+            <tr>
+              <td>Total Freight</td>
+              <td><input type="number" id="totalRs" class="blue-input no-line right" value="" /></td>
+              <td><input type="text" id="totalPs" class="blue-input no-line center" value="" /></td>
+            </tr>
+            <tr>
+              <td>Advance</td>
+              <td><input type="number" id="advRs" class="blue-input no-line right calc" value="" /></td>
+              <td><input type="text" id="advPs" class="blue-input no-line center" value="" /></td>
+            </tr>
+            <tr>
+              <td>Balance To pay</td>
+              <td><input type="number" id="balRs" class="blue-input no-line right" value="49600" /></td>
+              <td><input type="text" id="balPs" class="blue-input no-line center" value="00" /></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col" style="width: 53%; font-size: 11px; line-height: 1.35;">
+          <strong>NOTE :</strong> For leakage &amp; Damage, We are not responsible.<br />
+          Insurance to be covered by the party.<br />
+          Any claim towards Damage / Shortage etc., should be settled with driver at the Unloading point itself. Later date No Complaint will be entertained by us.
+        </div>
+        <div class="col" style="width: 47%; text-align: center; font-size: 11.5px; font-weight: bold; line-height: 1.3;">
+          <u>Bank Details :</u><br />
+          CENTRAL BANK OF INDIA,<br />
+          A/c No.: 1993701043,<br />
+          IFSC No.: CBIN0280842<br />
+          Branch: Kadapa
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col" style="width: 53%; font-size: 11.5px; font-weight: bold;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+            <span>DECLARED VALUE RS.</span>
+            <input type="text" id="declaredVal" class="blue-input" value="6,28,350-00" style="width: 155px;" />
+            <span>OWNER'S RISK ONLY</span>
+          </div>
+          <div style="line-height: 1.35;">
+            NOTE : WE ARE NOT COLLECTING ANY GST AMOUNT TO PARTY.<br />
+            <div style="text-align: center; margin-top: 2px;">PARTY PAID BY RCM</div>
+          </div>
+        </div>
+
+        <div class="col" style="width: 19%; display: flex; flex-direction: column; justify-content: center; text-align: center;">
+          <strong style="font-size: 12px; margin-bottom: 5px;">TRUCK NO:</strong>
+          <input type="text" id="truckNo" class="blue-input no-line center" value="AP39WM8159" style="font-size: 13.5px;" />
+        </div>
+
+        <div class="col" style="width: 28%; display: flex; flex-direction: column; justify-content: space-between; text-align: center; font-size: 12px; font-weight: bold;">
+          <div>For SAI LORRY TRANSPORT</div>
+          <div style="text-align: right; padding-right: 12px; margin-top: 24px;">Manager</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_DATA = {
+      serialNo: "22923",
+      lrDate: "13-12-2026",
+      fromCity: "KADAPA",
+      toCity: "ANKLESHWAR",
+      consignor1: "BHARGAV CHEMICALS",
+      consignor2: "PLOT NO-97 B, C & D, PUTLAMPALLI",
+      consignor3: "I.D.A, Y.S.R KADAPA",
+      consignorGst: "",
+      consignee1: "JAY PROCESS",
+      consignee2: "PLOT NO 5732, Nr WATER TANK",
+      consignee3: "GIDC ANKLESHWAR, BHARUCH, GUJARAT",
+      consigneeGst: "",
+      articles: "300\nBAGS",
+      goodsDesc: "SODIUM CARBONATE",
+      invNo: "BC2627271",
+      invDate: "13-12-2026",
+      actualWt: "15 MTS",
+      chargedWt: "15 MTS",
+      rateQtl: "3300-00",
+      freightRs: "49500",
+      freightPs: "00",
+      gstRs: "",
+      gstPs: "",
+      stRs: "100",
+      stPs: "00",
+      totalRs: "",
+      totalPs: "",
+      advRs: "",
+      advPs: "",
+      balRs: "49600",
+      balPs: "00",
+      declaredVal: "6,28,350-00",
+      truckNo: "AP39WM8159"
+    };
+
+    const allFields = document.querySelectorAll("#receiptSheet input, #receiptSheet textarea");
+
+    function saveDraft() {
+      const current = {};
+      allFields.forEach(el => { current[el.id] = el.value; });
+      localStorage.setItem("slt_lr_draft", JSON.stringify(current));
+    }
+
+    function loadDraft() {
+      const saved = localStorage.getItem("slt_lr_draft");
+      if (saved) {
+        const data = JSON.parse(saved);
+        allFields.forEach(el => {
+          if (data[el.id] !== undefined) el.value = data[el.id];
+        });
+      }
+    }
+
+    function recalculate() {
+      const freight = parseFloat(document.getElementById("freightRs").value) || 0;
+      const gst = parseFloat(document.getElementById("gstRs").value) || 0;
+      const st = parseFloat(document.getElementById("stRs").value) || 0;
+      const adv = parseFloat(document.getElementById("advRs").value) || 0;
+
+      const gross = freight + gst + st;
+      const balance = gross - adv;
+
+      document.getElementById("balRs").value = balance > 0 ? balance : "";
+      if (balance > 0 && !document.getElementById("balPs").value) {
+        document.getElementById("balPs").value = "00";
+      }
+      saveDraft();
+    }
+
+    allFields.forEach(el => {
+      el.addEventListener("input", () => {
+        if (el.classList.contains("calc")) recalculate();
+        else saveDraft();
+      });
+    });
+
+    document.getElementById("nextLrBtn").addEventListener("click", () => {
+      const serialEl = document.getElementById("serialNo");
+      const currentNum = parseInt(serialEl.value.replace(/\D/g, ""), 10);
+      if (!isNaN(currentNum)) {
+        serialEl.value = String(currentNum + 1);
+      }
+      const today = new Date();
+      const dd = String(today.getDate()).padStart(2, "0");
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const yyyy = today.getFullYear();
+      document.getElementById("lrDate").value = `${dd}-${mm}-${yyyy}`;
+      saveDraft();
+    });
+
+    document.getElementById("clearFieldsBtn").addEventListener("click", () => {
+      const keep = ["serialNo", "lrDate"];
+      allFields.forEach(el => {
+        if (!keep.includes(el.id)) el.value = "";
+      });
+      saveDraft();
+    });
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      Object.entries(SAMPLE_DATA).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      });
+      saveDraft();
+    });
+
+    document.getElementById("consignorPreset").addEventListener("change", (e) => {
+      if (e.target.value === "bhargav") {
+        document.getElementById("consignor1").value = "BHARGAV CHEMICALS";
+        document.getElementById("consignor2").value = "PLOT NO-97 B, C & D, PUTLAMPALLI";
+        document.getElementById("consignor3").value = "I.D.A, Y.S.R KADAPA";
+        document.getElementById("fromCity").value = "KADAPA";
+        saveDraft();
+      } else if (e.target.value.startsWith("custom_")) {
+        const list = JSON.parse(localStorage.getItem("slt_custom_parties") || "[]");
+        const item = list[parseInt(e.target.value.split("_")[1], 10)];
+        if (item) {
+          document.getElementById("consignor1").value = item.c1;
+          document.getElementById("consignor2").value = item.c2;
+          document.getElementById("consignor3").value = item.c3;
+          document.getElementById("consignorGst").value = item.cgst;
+          saveDraft();
+        }
+      }
+    });
+
+    document.getElementById("consigneePreset").addEventListener("change", (e) => {
+      if (e.target.value === "jay") {
+        document.getElementById("consignee1").value = "JAY PROCESS";
+        document.getElementById("consignee2").value = "PLOT NO 5732, Nr WATER TANK";
+        document.getElementById("consignee3").value = "GIDC ANKLESHWAR, BHARUCH, GUJARAT";
+        document.getElementById("toCity").value = "ANKLESHWAR";
+        saveDraft();
+      } else if (e.target.value.startsWith("custom_")) {
+        const list = JSON.parse(localStorage.getItem("slt_custom_parties") || "[]");
+        const item = list[parseInt(e.target.value.split("_")[1], 10)];
+        if (item) {
+          document.getElementById("consignee1").value = item.e1;
+          document.getElementById("consignee2").value = item.e2;
+          document.getElementById("consignee3").value = item.e3;
+          document.getElementById("consigneeGst").value = item.egst;
+          saveDraft();
+        }
+      }
+    });
+
+    document.getElementById("truckPreset").addEventListener("change", (e) => {
+      if (e.target.value) {
+        document.getElementById("truckNo").value = e.target.value;
+        saveDraft();
+      }
+    });
+
+    document.getElementById("saveCurrentPresetBtn").addEventListener("click", () => {
+      const list = JSON.parse(localStorage.getItem("slt_custom_parties") || "[]");
+      list.push({
+        c1: document.getElementById("consignor1").value,
+        c2: document.getElementById("consignor2").value,
+        c3: document.getElementById("consignor3").value,
+        cgst: document.getElementById("consignorGst").value,
+        e1: document.getElementById("consignee1").value,
+        e2: document.getElementById("consignee2").value,
+        e3: document.getElementById("consignee3").value,
+        egst: document.getElementById("consigneeGst").value,
+        truck: document.getElementById("truckNo").value
+      });
+      localStorage.setItem("slt_custom_parties", JSON.stringify(list));
+      renderCustomPresets();
+      alert("Saved Consignor, Consignee & Truck to Quick Fill!");
+    });
+
+    function renderCustomPresets() {
+      const list = JSON.parse(localStorage.getItem("slt_custom_parties") || "[]");
+      const cSel = document.getElementById("consignorPreset");
+      const eSel = document.getElementById("consigneePreset");
+      const tSel = document.getElementById("truckPreset");
+
+      list.forEach((item, idx) => {
+        if (item.c1 && !cSel.querySelector(`option[value="custom_${idx}"]`)) {
+          const opt = document.createElement("option");
+          opt.value = `custom_${idx}`;
+          opt.textContent = item.c1;
+          cSel.appendChild(opt);
+        }
+        if (item.e1 && !eSel.querySelector(`option[value="custom_${idx}"]`)) {
+          const opt = document.createElement("option");
+          opt.value = `custom_${idx}`;
+          opt.textContent = item.e1;
+          eSel.appendChild(opt);
+        }
+        if (item.truck && !tSel.querySelector(`option[value="${item.truck}"]`)) {
+          const opt = document.createElement("option");
+          opt.value = item.truck;
+          opt.textContent = item.truck;
+          tSel.appendChild(opt);
+        }
+      });
+    }
+
+    document.getElementById("printPdfBtn").addEventListener("click", () => {
+      const lrNum = document.getElementById("serialNo").value || "LR";
+      const prevTitle = document.title;
+      document.title = `SLT_LR_${lrNum}`;
+      window.print();
+      document.title = prevTitle;
+    });
+
+    loadDraft();
+    renderCustomPresets();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
