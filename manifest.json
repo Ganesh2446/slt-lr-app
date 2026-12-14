@@ -1,15 +1,19 @@
 {
-  "name": "Sai Lorry Transport LR",
+  "name": "Sai Lorry Transport - LR",
   "short_name": "SLT Receipt",
+  "description": "Digital Lorry Receipt editor and landscape PDF exporter for Sai Lorry Transport.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#1b2a4a",
+  "background_color": "#e2e8f0",
   "theme_color": "#1b2a4a",
+  "orientation": "landscape",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
